@@ -3,6 +3,15 @@ import { extractReceiptData } from "@/lib/ocr/extract-receipt";
 import { supabase, uploadReceiptImage } from "@/lib/supabase";
 import { ExtractedReceiptData } from "@/types/fuel-log";
 
+const SUPPORTED_MEDIA_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+] as const);
+
+type SupportedMediaType = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
@@ -13,11 +22,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No receipt file provided" }, { status: 400 });
     }
 
+    if (!SUPPORTED_MEDIA_TYPES.has(file.type as SupportedMediaType)) {
+      return NextResponse.json(
+        { error: "Unsupported image format. Please upload a JPG, PNG, WebP, or GIF receipt." },
+        { status: 400 }
+      );
+    }
+
     // Convert to base64 for Vision API
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const base64 = buffer.toString("base64");
-    const mediaType = file.type as "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+    const mediaType = file.type as SupportedMediaType;
 
     // Run OCR extraction
     const extracted: ExtractedReceiptData = await extractReceiptData(base64, mediaType);

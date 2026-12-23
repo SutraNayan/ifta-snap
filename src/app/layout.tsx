@@ -15,8 +15,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ifta-snap.vercel.app"),
   title: "Gwinnett IFTA Snap-Audit",
-  description: "AI-powered fuel receipt logging for Georgia IFTA compliance.",
+  description: "AI-powered fuel receipt OCR and quarterly tax calculator for Georgia IFTA compliance.",
+  openGraph: {
+    title: "Gwinnett IFTA Snap-Audit",
+    description: "AI-powered fuel receipt OCR and quarterly tax calculator for Georgia IFTA compliance.",
+    url: "https://ifta-snap.vercel.app",
+    siteName: "Gwinnett IFTA Snap-Audit",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

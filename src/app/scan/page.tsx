@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ReceiptScanner } from "@/components/scanner/receipt-scanner";
 import { ExtractedDataCard } from "@/components/review-card/extracted-data-card";
 import { ExtractedReceiptData } from "@/types/fuel-log";
@@ -21,9 +21,20 @@ export default function ScanPage() {
   const [pageState, setPageState] = useState<PageState>("scan");
   const [extracted, setExtracted] = useState<ExtractedReceiptData | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | undefined>(undefined);
   const [savedId,   setSavedId]   = useState<string>("");
   // ── FIX: store the DB record ID from the OCR API so we can update by PK ──
   const [logId, setLogId]         = useState<string>("");
+
+  useEffect(() => {
+    if (!imageFile) {
+      setPreviewUrl(undefined);
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   // ── Scanner calls this once OCR + initial insert is done ─────────────────
   function handleExtracted(data: ExtractedReceiptData, file: File, id: string) {
@@ -67,7 +78,6 @@ export default function ScanPage() {
     setPageState("scan");
   }
 
-  const previewUrl  = imageFile ? URL.createObjectURL(imageFile) : undefined;
   const currentStep = steps.findIndex((s) => s.id === pageState);
 
   return (
