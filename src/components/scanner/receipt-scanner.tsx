@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import { Camera, Upload, X, RotateCcw, Loader2, Fuel, ImagePlus } from "lucide-react";
 import { ExtractedReceiptData } from "@/types/fuel-log";
 
@@ -27,6 +27,18 @@ export function ReceiptScanner({ onExtracted, truckId = "" }: ReceiptScannerProp
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      stopStream();
+    };
+  }, [stopStream]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const startCamera = useCallback(async () => {
     setErrorMsg("");

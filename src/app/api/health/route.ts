@@ -21,7 +21,7 @@ export async function GET() {
   results.env_anthropic_key = {
     ok: !!anthropicKey,
     message: anthropicKey
-      ? `Set ✓ (length: ${anthropicKey.length}, starts: ${anthropicKey.substring(0, 10)})`
+      ? "Set ✓"
       : "MISSING — add ANTHROPIC_API_KEY to .env.local",
   };
 

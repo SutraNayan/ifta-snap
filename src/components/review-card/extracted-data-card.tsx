@@ -32,16 +32,18 @@ export function ExtractedDataCard({
   onConfirm,
   onDiscard,
 }: ExtractedDataCardProps) {
-  const [form,    setForm]    = useState<ExtractedReceiptData>({ ...data });
-  const [saving,  setSaving]  = useState(false);
-  const [errors,  setErrors]  = useState<Partial<Record<keyof ExtractedReceiptData, string>>>({});
-  const [imgOpen, setImgOpen] = useState(false);
+  const [form,      setForm]      = useState<ExtractedReceiptData>({ ...data });
+  const [saving,    setSaving]    = useState(false);
+  const [saveError, setSaveError] = useState<string>("");
+  const [errors,    setErrors]    = useState<Partial<Record<keyof ExtractedReceiptData, string>>>({});
+  const [imgOpen,   setImgOpen]   = useState(false);
 
   const isGa = form.seller_state.toUpperCase() === "GA";
 
   function update<K extends keyof ExtractedReceiptData>(key: K, val: ExtractedReceiptData[K]) {
     setForm((p) => ({ ...p, [key]: val }));
     setErrors((p) => ({ ...p, [key]: undefined }));
+    setSaveError("");
   }
 
   function validate(): boolean {
@@ -58,8 +60,11 @@ export function ExtractedDataCard({
   async function handleSave() {
     if (!validate()) return;
     setSaving(true);
+    setSaveError("");
     try {
       await onConfirm(form);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : "Failed to save receipt. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -281,6 +286,11 @@ export function ExtractedDataCard({
 
       {/* ── Action buttons ───────────────────────────────────────────── */}
       <div className="flex flex-col gap-3 pt-2">
+        {saveError && (
+          <div role="alert" className="bg-red-500/10 border border-red-500/25 rounded-xl px-4 py-3 text-xs text-red-300">
+            {saveError}
+          </div>
+        )}
         <button
           onClick={handleSave}
           disabled={saving}
